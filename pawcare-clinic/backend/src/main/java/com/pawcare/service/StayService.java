@@ -1,6 +1,7 @@
 package com.pawcare.service;
 
 import com.pawcare.config.SystemClock;
+import com.pawcare.dto.CompleteStayRequest;
 import com.pawcare.dto.CreateStayRequest;
 import com.pawcare.dto.RescheduleHistoryResponse;
 import com.pawcare.dto.RescheduleLogResponse;
@@ -27,6 +28,8 @@ public class StayService {
   private static final int MAX_RESCHEDULES = 2;
   private static final int MIN_NIGHTS = 1;
   private static final int MAX_NIGHTS = 30;
+  private static final String LOYALTY_CODE_PAW10 = "PAW10";
+  private static final int MAX_PAW10_DISCOUNT = 100_000;
 
   private final StayRepository stayRepository;
   private final RescheduleLogRepository rescheduleLogRepository;
@@ -217,6 +220,49 @@ public class StayService {
 
     return new RescheduleHistoryResponse(
         stay.getId(), stay.getPetName(), stay.getRescheduleCount(), stay.getTotalFee(), history);
+  }
+
+  @Transactional
+  public StayResponse completeStay(Long stayId, CompleteStayRequest request) {
+    Stay stay =
+        stayRepository
+            .findById(stayId)
+            .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Stay not found: " + stayId));
+
+    if (stay.getStatus() != StayStatus.BOOKED) {
+      throw new ApiException(
+          HttpStatus.CONFLICT,
+          "Only BOOKED stays can be completed (current status: " + stay.getStatus() + ")");
+    }
+
+    String rawCode = request != null ? request.loyaltyCode() : null;
+    String trimmedCode = rawCode != null ? rawCode.trim() : "";
+
+    int discount = 0;
+    String appliedCode = null;
+
+    if (!trimmedCode.isEmpty()) {
+      if (!LOYALTY_CODE_PAW10.equals(trimmedCode)) {
+        throw new ApiException(
+            HttpStatus.BAD_REQUEST, "Invalid loyalty code: " + trimmedCode);
+      }
+      if (stay.getNights() < 2) {
+        throw new ApiException(
+            HttpStatus.BAD_REQUEST, "Loyalty code PAW10 requires a stay of at least 2 nights");
+      }
+      int rawDiscount = (int) Math.round(stay.getTotalPrice() * 0.10);
+      discount = Math.min(rawDiscount, MAX_PAW10_DISCOUNT);
+      appliedCode = LOYALTY_CODE_PAW10;
+    }
+
+    int finalAmount = stay.getTotalPrice() + stay.getTotalFee() - discount;
+
+    stay.setDiscount(discount);
+    stay.setFinalAmount(finalAmount);
+    stay.setLoyaltyCode(appliedCode);
+    stay.setStatus(StayStatus.COMPLETED);
+
+    return StayResponse.fromEntity(stayRepository.save(stay));
   }
 
   private int calculateRescheduleFee(long daysBefore, int totalPrice) {
