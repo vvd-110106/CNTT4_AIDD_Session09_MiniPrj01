@@ -1,9 +1,9 @@
 # PHIẾU NỘP BÀI – HACKATHON 01 (150 PHÚT)
 
 - **Mã đề:** 01
-- **Họ và tên:** (Điền họ và tên trước khi nộp)
-- **Lớp:** (Điền lớp trước khi nộp)
-- **Link repository GitHub:** (Điền link repository sau khi push)
+- **Họ và tên:**
+- **Lớp:** CNTT4
+- **Link repository GitHub:** https://github.com/vvd-110106/CNTT4_AIDD_Session09_MiniPrj01
 - **Hệ điều hành:** Windows
 - **Phiên bản Java, Gradle, Node:** Java 17.0.18 (Microsoft OpenJDK LTS), Gradle 8.14.3, Node v22.18.0, npm 11.15.0
 
