@@ -1,7 +1,7 @@
 # PHIẾU NỘP BÀI – HACKATHON 01 (150 PHÚT)
 
 - **Mã đề:** 01
-- **Họ và tên:**
+- **Họ và tên:** Vũ Văn Đoàn
 - **Lớp:** CNTT4
 - **Link repository GitHub:** https://github.com/vvd-110106/CNTT4_AIDD_Session09_MiniPrj01
 - **Hệ điều hành:** Windows
